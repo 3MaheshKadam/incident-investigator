@@ -1,0 +1,45 @@
+{
+ "name": "hint2-slow-2",
+ "model": "gpt-oss-120b",
+ "note": "dev, hint, slow_query (2)",
+ "split": "dev",
+ "summary": {
+  "n": 2,
+  "root_cause_correct": 2,
+  "evidence_cited": 2,
+  "wrong_blame": 0,
+  "action_correct": 2,
+  "no_report": 0,
+  "avg_steps": 8.0,
+  "input_tokens": 49910,
+  "output_tokens": 3733
+ },
+ "runs": [
+  {
+   "id": "slow_query-0",
+   "kind": "slow_query",
+   "stop_reason": "report",
+   "steps": 7,
+   "input_tokens": 22600,
+   "output_tokens": 1870,
+   "root_cause_correct": true,
+   "evidence_cited": true,
+   "wrong_blame": false,
+   "action_correct": true,
+   "split": "dev"
+  },
+  {
+   "id": "slow_query-1",
+   "kind": "slow_query",
+   "stop_reason": "report",
+   "steps": 9,
+   "input_tokens": 27310,
+   "output_tokens": 1863,
+   "root_cause_correct": true,
+   "evidence_cited": true,
+   "wrong_blame": false,
+   "action_correct": true,
+   "split": "dev"
+  }
+ ]
+}
