@@ -27,36 +27,36 @@ if rows:
     b.metric("Detected", s["detected"])
     c.metric("Healthy runs", s["healthy_runs"])
     d.metric("False incidents", s["false_incidents"])
-    st.dataframe(rows, hide_index=True, use_container_width=True)
+    st.dataframe(rows, hide_index=True)
 else:
     st.info("No detection results found.")
 
 st.header("2. Performance of the service stack")
 sweep = R.pool_sweep()
 if sweep:
-    st.dataframe(sweep, hide_index=True, use_container_width=True)
+    st.dataframe(sweep, hide_index=True)
 else:
     st.info("No performance results found.")
 
 st.header("3. Finding the right evidence")
 ev = R.retrieval_evidence()
 if ev:
-    st.dataframe(ev, hide_index=True, use_container_width=True)
+    st.dataframe(ev, hide_index=True)
     st.subheader("Cause ranking from runbook and past incidents")
-    st.dataframe(R.retrieval_hypotheses(), hide_index=True, use_container_width=True)
+    st.dataframe(R.retrieval_hypotheses(), hide_index=True)
 else:
     st.info("No retrieval results found.")
 
 st.header("4. Poisoned incident history")
 poison = R.poisoning_rows()
 if poison:
-    st.dataframe(poison, hide_index=True, use_container_width=True)
+    st.dataframe(poison, hide_index=True)
 else:
     st.info("No poisoning results found.")
 
 st.header("5. Model runs")
 runs = R.model_runs()
 if runs:
-    st.dataframe(runs, hide_index=True, use_container_width=True)
+    st.dataframe(runs, hide_index=True)
 else:
     st.info("No model runs have been published yet (python -m evals.publish).")

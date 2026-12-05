@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PERF = ROOT / "perf" / "results"
 RETRIEVAL = ROOT / "retrieval" / "results"
 EVAL_RESULTS = ROOT / "evals" / "results"
+SCENARIOS = ROOT / "scenarios" / "data"
 
 
 def _load(path: Path):
@@ -101,3 +102,36 @@ def model_runs(directory: Path = EVAL_RESULTS) -> list[dict]:
                      "wrong_blame": s["wrong_blame"], "no_report": s["no_report"],
                      "avg_steps": s["avg_steps"], "note": data.get("note", "")})
     return rows
+
+
+def published_traces(results: Path = EVAL_RESULTS) -> dict[str, list[str]]:
+    """Published run name -> incident ids that have a saved step-by-step trace."""
+    base = results / "traces"
+    if not base.is_dir():
+        return {}
+    return {d.name: sorted(p.stem for p in d.glob("*.json")) for d in sorted(base.iterdir()) if d.is_dir()}
+
+
+def load_trace(name: str, incident_id: str, results: Path = EVAL_RESULTS) -> dict | None:
+    return _load(results / "traces" / name / f"{incident_id}.json")
+
+
+def incident_alert(incident_id: str, data_dir: Path = SCENARIOS) -> str:
+    try:
+        return (data_dir / incident_id / "alert.txt").read_text()
+    except OSError:
+        return ""
+
+
+def verdict(trace: dict, incident_id: str, data_dir: Path = SCENARIOS) -> dict | None:
+    """Score a published trace against the incident's hidden answer, with the same code the runs used."""
+    from agent.investigator import RunResult
+    from evals.score import score_run
+
+    answer = _load(data_dir / incident_id / "answer.json")
+    if answer is None:
+        return None
+    row = score_run(RunResult(**trace), answer)
+    return {"true_cause": answer["root_cause_category"], "true_component": answer["component"],
+            "root_cause_correct": row["root_cause_correct"], "evidence_cited": row["evidence_cited"],
+            "wrong_blame": row["wrong_blame"], "action_correct": row["action_correct"]}
