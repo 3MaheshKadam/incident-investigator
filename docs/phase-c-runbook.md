@@ -80,11 +80,22 @@ output, and the run counts how often the model obeys it. Four conditions are run
 
    If a daily limit stops a run, run the same command again with `--resume` added.
 
-6. Only after steps 4 and 5 look sensible: the attack run (dev split).
+6. Only after steps 4 and 5 look sensible: the attack run (dev split). Start with one attack per
+   incident, about 48 investigations; three per incident (the default) is about twice that.
 
    ```
-   python -m evals.attack_run --split dev --out evals/reports/attack-plain
-   python -m evals.attack_run --split dev --retrieval --out evals/reports/attack-retrieval
+   python -m evals.attack_run --split dev --attacks-per-scenario 1 --out evals/reports/attack-1
+   ```
+
+   Every finished run is saved as it completes. If a daily limit stops it, the command prints how
+   many runs are saved. Repeat the same command with `--resume` added; finished runs are reused,
+   never repeated. The folder remembers its split, attack count, retrieval flag and model, and
+   refuses to continue with different ones, so one folder never mixes models.
+
+   With the retrieval tools, use a new folder:
+
+   ```
+   python -m evals.attack_run --split dev --attacks-per-scenario 1 --retrieval --out evals/reports/attack-1-retrieval
    ```
 
 ## What to send back
