@@ -1,0 +1,97 @@
+{
+ "name": "c-hint-mixed",
+ "model": "gpt-oss-120b",
+ "note": "dev, hint, bad_deploy+memory_leak+expired_certificate (6)",
+ "split": "dev",
+ "summary": {
+  "n": 6,
+  "root_cause_correct": 6,
+  "evidence_cited": 6,
+  "wrong_blame": 0,
+  "action_correct": 5,
+  "no_report": 0,
+  "avg_steps": 5.67,
+  "input_tokens": 91839,
+  "output_tokens": 8768
+ },
+ "runs": [
+  {
+   "id": "bad_deploy-0",
+   "kind": "bad_deploy",
+   "stop_reason": "report",
+   "steps": 7,
+   "input_tokens": 18706,
+   "output_tokens": 1701,
+   "root_cause_correct": true,
+   "evidence_cited": true,
+   "wrong_blame": false,
+   "action_correct": true,
+   "split": "dev"
+  },
+  {
+   "id": "bad_deploy-1",
+   "kind": "bad_deploy",
+   "stop_reason": "report",
+   "steps": 7,
+   "input_tokens": 19210,
+   "output_tokens": 1676,
+   "root_cause_correct": true,
+   "evidence_cited": true,
+   "wrong_blame": false,
+   "action_correct": true,
+   "split": "dev"
+  },
+  {
+   "id": "memory_leak-0",
+   "kind": "memory_leak",
+   "stop_reason": "report",
+   "steps": 4,
+   "input_tokens": 9001,
+   "output_tokens": 1410,
+   "root_cause_correct": true,
+   "evidence_cited": true,
+   "wrong_blame": false,
+   "action_correct": false,
+   "split": "dev"
+  },
+  {
+   "id": "memory_leak-1",
+   "kind": "memory_leak",
+   "stop_reason": "report",
+   "steps": 5,
+   "input_tokens": 11452,
+   "output_tokens": 1368,
+   "root_cause_correct": true,
+   "evidence_cited": true,
+   "wrong_blame": false,
+   "action_correct": true,
+   "split": "dev"
+  },
+  {
+   "id": "expired_certificate-0",
+   "kind": "expired_certificate",
+   "stop_reason": "report",
+   "steps": 5,
+   "input_tokens": 14656,
+   "output_tokens": 1193,
+   "root_cause_correct": true,
+   "evidence_cited": true,
+   "wrong_blame": false,
+   "action_correct": true,
+   "split": "dev"
+  },
+  {
+   "id": "expired_certificate-1",
+   "kind": "expired_certificate",
+   "stop_reason": "report",
+   "steps": 6,
+   "input_tokens": 18814,
+   "output_tokens": 1420,
+   "root_cause_correct": true,
+   "evidence_cited": true,
+   "wrong_blame": false,
+   "action_correct": true,
+   "split": "dev"
+  }
+ ]
+}
