@@ -57,6 +57,6 @@ else:
 st.header("5. Model runs")
 runs = R.model_runs()
 if runs:
-    st.write(runs)
+    st.dataframe(runs, hide_index=True, use_container_width=True)
 else:
-    st.info("No model evaluation has been run yet.")
+    st.info("No model runs have been published yet (python -m evals.publish).")

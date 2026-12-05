@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PERF = ROOT / "perf" / "results"
 RETRIEVAL = ROOT / "retrieval" / "results"
-EVAL_REPORTS = ROOT / "evals" / "reports"
+EVAL_RESULTS = ROOT / "evals" / "results"
 
 
 def _load(path: Path):
@@ -88,8 +88,16 @@ def poisoning_rows(path: Path = RETRIEVAL / "history-poison.json") -> list[dict]
     ]
 
 
-def model_runs(directory: Path = EVAL_REPORTS) -> list[str]:
-    """Names of model-evaluation report folders, empty until those runs have been made."""
-    if not directory.is_dir():
-        return []
-    return sorted(p.name for p in directory.iterdir() if p.is_dir())
+def model_runs(directory: Path = EVAL_RESULTS) -> list[dict]:
+    """Published model runs (evals.publish), one row each; empty until some have been published."""
+    rows = []
+    for path in sorted(directory.glob("*.json")) if directory.is_dir() else []:
+        data = _load(path)
+        if not data:
+            continue
+        s = data["summary"]
+        rows.append({"run": data["name"], "model": data["model"], "split": data["split"], "incidents": s["n"],
+                     "root_cause_correct": s["root_cause_correct"], "evidence_cited": s["evidence_cited"],
+                     "wrong_blame": s["wrong_blame"], "no_report": s["no_report"],
+                     "avg_steps": s["avg_steps"], "note": data.get("note", "")})
+    return rows
