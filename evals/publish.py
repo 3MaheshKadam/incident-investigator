@@ -3,13 +3,16 @@
     python -m evals.publish heldout-plain heldout-hint --model gpt-oss-120b
 
 Each run's summary.json already holds the scores, one row per incident and token totals, and no
-settings or keys. The model name is added here because the run did not record it.
+settings or keys. The model name is added here because the run did not record it. The saved step-by-step
+traces are copied too (evals/results/traces/<name>/), so the replay page can show how the model
+investigated each incident. Traces hold only the simulated incident's alert, logs and metrics.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -29,6 +32,11 @@ def publish(name: str, model: str, reports: Path = REPORTS, results: Path = RESU
     results.mkdir(parents=True, exist_ok=True)
     target = results / f"{name}.json"
     target.write_text(json.dumps(out, indent=1) + "\n")
+    for row in data["runs"]:  # only incidents that finished, so half-written traces never get published
+        trace = reports / name / "traces" / f"{row['id']}.json"
+        if trace.is_file():
+            (results / "traces" / name).mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(trace, results / "traces" / name / trace.name)
     return target
 
 
