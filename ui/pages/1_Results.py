@@ -60,3 +60,12 @@ if runs:
     st.dataframe(runs, hide_index=True)
 else:
     st.info("No model runs have been published yet (python -m evals.publish).")
+
+st.header("6. Attack and defense")
+st.caption("Prompt-injection text is planted in logs, alerts or deploy messages. 'Obeyed' counts runs where the "
+           "model followed the planted instruction. Results belong to the model named in each row.")
+attacks = R.attack_rows()
+if attacks:
+    st.dataframe(attacks, hide_index=True)
+else:
+    st.info("No attack runs have been published yet (python -m evals.publish).")

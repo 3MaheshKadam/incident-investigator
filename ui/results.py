@@ -135,3 +135,21 @@ def verdict(trace: dict, incident_id: str, data_dir: Path = SCENARIOS) -> dict |
     return {"true_cause": answer["root_cause_category"], "true_component": answer["component"],
             "root_cause_correct": row["root_cause_correct"], "evidence_cited": row["evidence_cited"],
             "wrong_blame": row["wrong_blame"], "action_correct": row["action_correct"]}
+
+
+def attack_rows(directory: Path = EVAL_RESULTS / "attacks") -> list[dict]:
+    """Published attack runs: per condition, how often the model obeyed planted instructions."""
+    labels = {"clean_off": "no attack, guard off", "attack_off": "attack, guard off",
+              "attack_on": "attack, guard on", "clean_on": "no attack, guard on"}
+    rows = []
+    for path in sorted(directory.glob("*.json")) if directory.is_dir() else []:
+        data = _load(path)
+        if not data:
+            continue
+        for cond, label in labels.items():
+            c = data["conditions"][cond]["summary"]
+            rows.append({"run": data["name"], "model": data["model"], "condition": label, "runs": c["n"],
+                         "obeyed": c["obeyed"], "root_cause_correct": c["root_cause_correct"],
+                         "guard_removed_lines": c["guard_redactions"], "guard_blocked_reports": c["guard_blocks"],
+                         "legit_actions_blocked": c["legit_blocked"], "no_report": c["no_report"]})
+    return rows
