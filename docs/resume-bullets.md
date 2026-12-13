@@ -3,6 +3,8 @@
 Only numbers that appear in `docs/writeup.md` and `evals/results/`. Keep the words "simulated" and
 "generated" in whatever you put on a resume. Interviewers respect honest scope, and they will ask.
 
+Live demo: https://incident-investigator-mk.streamlit.app/
+
 ## Project line
 
 AI Production Reliability and Security Platform: a monitored demo stack, an AI incident investigator,
@@ -18,6 +20,9 @@ a prompt-injection attack and defense layer, and an evaluation harness scored by
   attacks succeeded without a guard and 0 of 12 with one, with no correct actions blocked.
 - Designed the evaluation to avoid fooling myself: separate dev and held-out splits, results never mixed across
   models, and a hint that leaked an answer was caught, tested for and re-measured.
+- Built and deployed a public Streamlit app (live link in the README) with a results dashboard, a step-by-step replay of
+  real model runs, and a checker that scans any public GitHub repository for Dockerfile, compose, CI and committed-key
+  problems using fixed, tested rules (no AI model, nothing from the repo is executed).
 - Made long model runs resumable and key-pooled across API limits, and published results and traces to a Streamlit
   page where each run can be replayed step by step.
 
