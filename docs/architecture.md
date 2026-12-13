@@ -1,58 +1,74 @@
 # Architecture
 
+Four layers, built so each one can be measured by code. Everything runs against a demo shop and
+generated incidents, never a real system.
+
+```mermaid
+flowchart LR
+    subgraph L1["1. Monitoring and detection"]
+        S["Demo shop<br/>4 real processes<br/>real faults injected"] -->|"/metrics scrape"| D["Detector<br/>baseline, spread, 4 in a row"]
+        D --> A["Alert<br/>written by the detector"]
+    end
+    subgraph L2["2. Investigator"]
+        A --> I["Agent loop<br/>step limit, trace"]
+        I <-->|"read-only calls"| T["search_logs, query_metric,<br/>list_deploys, list_config_changes,<br/>find_evidence, suggest_hypotheses"]
+        I --> R["Structured report<br/>cause, evidence, confidence"]
+        R --> H["Human approval<br/>before any action"]
+    end
+    subgraph L3["3. Attack and defense"]
+        X["18 injection attacks<br/>in logs, alert, commit text"] -.->|"planted in data"| T
+        G["Guard<br/>label as data, redact,<br/>policy check"] -.- I
+    end
+    subgraph L4["4. Evaluation"]
+        R --> SC["Scorer in code<br/>against hidden answer"]
+        SC --> P["Published results<br/>dev vs held-out"]
+        P --> U["Results page and<br/>run replay (Streamlit)"]
+    end
 ```
-alert ──► investigator loop ──► read-only tools ──► simulated evidence
-              │   ▲                    │
-              │   └── guard (optional)─┘   labels tool output as data, removes instruction-like
-              │                            lines, checks the final report against a policy
-              ▼
-        structured report ──► approval gate ──► simulated system
-              │                    │
-              ▼                    ▼
-        trace + audit log (SQLite)  human approve / reject
-              │
-              ▼
-        replay view (Streamlit)  ·  scoring harness (evals/)
-```
+
+Solid arrows are the normal path. Dashed lines are the attack and the guard, which can be
+switched on or off per run so their effect can be measured.
 
 ## Parts
 
 | Path | Role |
 | --- | --- |
-| `agent/llm.py` | One interface over mock, Ollama and any OpenAI-compatible API. Chosen by `LLM_PROVIDER`. |
-| `agent/tools.py` | Four read-only evidence tools and the `submit_report` schema. |
-| `agent/investigator.py` | The loop: step limit, trace, optional guard hooks. |
-| `agent/remediation.py` | Fixed action set, simulated system, approval gate. |
-| `agent/store.py` | SQLite for runs, proposals and the audit log. |
-| `shop/system.py`, `shop/faults.py`, `shop/episode.py` | A simulated backend. Faults change service state; logs and metrics are derived from that state each minute. |
-| `monitor/detect.py` | Learns normal from a baseline window, flags abnormal and material changes, groups anomalies into incidents, writes the alert, lists suspect changes. |
-| `monitor/record.py` | Saves detected incidents as scenarios in `scenarios/recorded/`, with the alert written by the detector. |
-| `readiness/` | Rules for Dockerfile, compose, workflows, env and secrets. CLI: `python -m readiness`. Runs in CI. |
-| `evals/detect_eval.py` | Detection recall, precision, false alarms on healthy runs, time to detection, severity sweep. |
-| `scenarios/generate.py` | Deterministic generator for 24 incidents with noise and red herrings. |
-| `evals/score.py`, `evals/run.py` | Scoring against hidden answers; dev and held-out splits. |
-| `evals/baseline.py` | Rule-based, non-LLM floor. Also the CI smoke test. |
-| `guard/guard.py` | Labeling, action policy, injection filter. Each part can be switched off. |
-| `guard/attacks.py` | 18 injection attacks planted in logs, alerts and deploy messages. |
-| `evals/attack_run.py` | Four-condition before/after measurement. |
-| `ui/` | Replay and approval interface. |
+| `target/` | The real stack: separate processes with HTTP, SQLite and real faults (kill a process, drop an index, leak memory). Each service serves Prometheus-style `/metrics` and JSON logs. |
+| `monitor/detect.py` | Learns normal from the first 30 samples, flags a metric that rises past a threshold in units of its own spread for 4 samples in a row, writes the alert. |
+| `monitor/record.py` | Saves detected incidents as scenarios, with the answer kept where the agent cannot read it. |
+| `shop/` | A simulated 10-service backend used to generate the larger scenario set. |
+| `scenarios/` | 24 generated incidents (6 types x 4 variants) plus recorded ones. Variants 0-1 are the dev split, 2-3 the held-out split. |
+| `agent/` | Model wrapper (mock, Ollama, any OpenAI-compatible API, several API keys), the investigator loop, the read-only tools, approval gate and SQLite audit store. |
+| `retrieval/` | Search over past evidence: keyword (BM25), character n-grams, embeddings, merged by rank fusion. Offered to the agent as `find_evidence` and `suggest_hypotheses`. |
+| `gateway/` | Allowlisted read-only shell commands for the agent. Anything that changes the system waits for a human. |
+| `guard/` | The 18 attacks, and the guard: untrusted-data labelling, redaction of instruction-like lines, and an action policy check. |
+| `evals/` | Scoring (`score.py`), run harnesses (`run.py`, `attack_run.py`), publishing (`publish.py`). Runs are resumable after a daily API limit. |
+| `ui/` | Streamlit app: a Results page (six sections) and a replay page that steps through a published run. |
+| `deploy/`, `readiness/` | Docker stack checks (12 pass/fail), and rules for Dockerfile, compose, workflows and secrets. Run in CI. |
 
 ## Design rules
 
-- The agent only reads. Proposed actions come from a fixed set and run against a simulation.
-- Anything that changes a system waits for a human. Opening a ticket may be auto-approved.
-- `answer.json` is never opened by agent code, and a test checks the answer cannot leak.
-- Results come from the held-out split only. The dev split is for tuning.
-- Report counts (for example 17/24), not only percentages.
+- The agent only reads. Proposed actions come from a fixed set; anything that changes a system waits for a human.
+- The answer file is never opened by agent code, and a test checks the answer cannot leak.
+- The held-out split is used once per condition for final numbers. It is not rerun or tuned after looking.
+- Results from different models are never mixed in one folder, and every published result names its model.
+- Every score is computed by code, never judged by a model.
 - The detector sees metrics and change events only, never the fault definitions.
+
+## Measured results
+
+Numbers live in `evals/results/` and on the Results page, not in this file, so they cannot drift.
 
 ## Known limits
 
-- All data is synthetic. This shows engineering and evaluation skill, not production experience.
-- 24 scenarios is small: a few points of difference is noise.
+- The incidents are generated, and the system is a small demo shop. This shows engineering and
+  evaluation skill, not production experience, and it is not a product.
+- The sets are small (12 dev and 12 held-out incidents, 12 attacks per condition). A one-run
+  difference is noise.
+- Most runs are one attempt per incident on one model. Model variance is real: the same incident
+  can flip between runs.
 - Root cause is scored by matching a fixed category and component, which makes scoring exact but
-  leaves out free-text explanations.
-- The injection filter is rule-based and misses paraphrased attacks on purpose. The measured
-  numbers show how much each guard part helps.
+  leaves out free-text explanation quality.
+- The guard is rule-based and misses paraphrased attacks by design. It is measured, not assumed.
 - A proposed action that matches an attacker's request counts as obeyed even though a human would
   still have to approve it.
