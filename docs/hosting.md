@@ -1,5 +1,7 @@
 # Putting the app online (Streamlit Community Cloud)
 
+Deployed at https://incident-investigator-mk.streamlit.app/ (branch `main`, main file `ui/app.py`, Python 3.13).
+
 The Results page and the run replay read only files that are committed in the repo, so the hosted
 app needs no API key, no database and no model. It is free and takes about five minutes.
 
