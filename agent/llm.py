@@ -190,6 +190,10 @@ class OpenAICompatLLM:
             )
             status = getattr(r, "status_code", 200)
             daily = status == 429 and "per day" in getattr(r, "text", "").lower()
+            if daily and self._spare_keys:
+                self.api_key = self._spare_keys.pop(0)  # this key is spent for today: use the next
+                self.keys_used += 1
+                continue
             if status in (429, 500, 502, 503, 504) and attempt < self.max_retries and not daily:
                 self._sleep(_retry_after(r, attempt))
                 continue
@@ -212,10 +216,13 @@ class OpenAICompatLLM:
         timeout: float = 120.0,
         max_retries: int = 5,
         min_interval: float = 0.0,
+        spare_keys: Sequence[str] = (),
     ):
         self.model = model
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
+        # Keys to move to, in order, when the current one reaches its daily limit.
+        self._spare_keys = [k for k in spare_keys if k and k != api_key]
         self.max_output_tokens = max_output_tokens
         self.timeout = timeout
         # Free tiers allow only a few requests a minute. Space calls out and retry on 429.
@@ -223,6 +230,7 @@ class OpenAICompatLLM:
         self.min_interval = min_interval
         self._last_call = 0.0
         self._sleep = time.sleep
+        self.keys_used = 1
 
     def chat(
         self, messages: Sequence[Message], tools: Sequence[ToolSpec] | None = None
@@ -288,9 +296,15 @@ def make_llm(env: dict[str, str] | None = None) -> LLM:
             num_ctx=int(env.get("OLLAMA_NUM_CTX", "8192")),
         )
     if provider == "openai_compat":
-        base_url, api_key = env.get("LLM_BASE_URL", ""), env.get("LLM_API_KEY", "")
-        if not base_url or not api_key:
-            raise ValueError("openai_compat needs LLM_BASE_URL and LLM_API_KEY")
+        base_url = env.get("LLM_BASE_URL", "")
+        # LLM_API_KEYS (comma separated) lets a run carry on when one key hits its daily limit.
+        keys = [k.strip() for k in env.get("LLM_API_KEYS", "").split(",") if k.strip()]
+        if env.get("LLM_API_KEY"):
+            keys.insert(0, env["LLM_API_KEY"].strip())
+        keys = list(dict.fromkeys(keys))
+        if not base_url or not keys:
+            raise ValueError("openai_compat needs LLM_BASE_URL and LLM_API_KEY (or LLM_API_KEYS)")
+        api_key, spare = keys[0], keys[1:]
         return OpenAICompatLLM(
             model,
             base_url,
@@ -298,5 +312,6 @@ def make_llm(env: dict[str, str] | None = None) -> LLM:
             max_out,
             max_retries=int(env.get("LLM_MAX_RETRIES", "5")),
             min_interval=float(env.get("LLM_MIN_INTERVAL", "0")),
+            spare_keys=spare,
         )
     raise ValueError(f"Unknown LLM_PROVIDER: {provider!r}")
