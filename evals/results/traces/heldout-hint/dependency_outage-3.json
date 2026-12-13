@@ -1,0 +1,109 @@
+{
+ "scenario_id": "dependency_outage-3",
+ "report": {
+  "action_target": "pricing-api",
+  "action_type": "open_ticket",
+  "component": "pricing-api",
+  "confidence": "high",
+  "evidence": [
+   "2026-03-10T04:10:00Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)",
+   "2026-03-10T04:10:12Z ERROR pricing-api: health check failing: database primary unreachable",
+   "api-gateway error_rate spiked to 32.64% at 2026-03-10T04:10:00Z, reaching 34.67% at 04:30Z",
+   "2026-03-10T03:45:00Z api-gateway v2.4.8 deploy (bump http client timeout to 5s) \u2013 unrelated to failure",
+   "2026-03-10T02:50:00Z pricing-api v1.1.2 deploy (tidy imports) \u2013 before incident"
+  ],
+  "root_cause_category": "dependency_outage",
+  "summary": "Pricing API cannot reach its primary database (health check failures) causing connection refused errors for api-gateway, leading to a 5xx surge."
+ },
+ "steps": 6,
+ "stop_reason": "report",
+ "trace": [
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "name": "suggest_hypotheses",
+   "arguments": {},
+   "result": "leads, best first (verify before reporting):\n1. dependency_outage (runbook match)\n2. expired_certificate (runbook match)\n3. slow_query (runbook match)\nmost relevant evidence:\n- [log] INFO api-gateway x4 between 2026-03-10T03:34:00Z and 2026-03-10T04:15:52Z: background job finished (processed 120 items)\n- [log] ERROR api-gateway x31 between 2026-03-10T04:10:00Z and 2026-03-10T05:09:23Z: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n- [log] ERROR pricing-api x31 between 2026-03-10T04:10:12Z and 2026-03-10T05:09:35Z: health check failing: database primary unreachable\n- [log] WARN notification-service x2 between 2026-03-10T04:03:52Z and 2026-03-10T04:29:55Z: GC pause 120ms\n- [deploy] deploy api-gateway v2.4.8 by dana: Bump http client timeout to 5s\n- [config] config change notification-service log_level: info -> info,debug by tom\nsimilar past incidents (the cause may differ):\n- dependency_outage-0: dependency_outage\n- expired_certificate-1: expired_certificate (disagrees with the runbook's top lead, dependency_outage)"
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "name": "list_deploys",
+   "arguments": {
+    "service": "api-gateway"
+   },
+   "result": "2026-03-10T03:45:00Z api-gateway v2.4.8 by dana: Bump http client timeout to 5s"
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T05:30:00Z",
+    "level": "ERROR",
+    "limit": 20,
+    "service": "api-gateway",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "31 matching lines (ERROR 31), showing the 20 most recent, newest first\n2026-03-10T05:09:23Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T05:08:12Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T05:06:13Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T05:04:35Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T05:02:32Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:59:39Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:58:25Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:56:47Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:55:39Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:53:49Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:52:20Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:49:28Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:47:17Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:45:06Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:42:16Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:39:21Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:38:18Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:36:20Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:33:25Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:31:44Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)"
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T05:30:00Z",
+    "level": "ERROR",
+    "limit": 20,
+    "service": "pricing-api",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "31 matching lines (ERROR 31), showing the 20 most recent, newest first\n2026-03-10T05:09:35Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T05:08:24Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T05:06:25Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T05:04:47Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T05:02:44Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:59:51Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:58:37Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:56:59Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:55:51Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:54:01Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:52:32Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:49:40Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:47:29Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:45:18Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:42:28Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:39:33Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:38:30Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:36:32Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:33:37Z ERROR pricing-api: health check failing: database primary unreachable\n2026-03-10T04:31:56Z ERROR pricing-api: health check failing: database primary unreachable"
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "name": "list_deploys",
+   "arguments": {
+    "service": "pricing-api"
+   },
+   "result": "2026-03-10T02:50:00Z pricing-api v1.1.2 by tom: Tidy imports"
+  },
+  {
+   "turn": 6,
+   "type": "tool_call",
+   "name": "query_metric",
+   "arguments": {
+    "end": "2026-03-10T05:30:00Z",
+    "metric": "error_rate",
+    "service": "api-gateway",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "api-gateway error_rate (36 points)\nsummary: min 0.22, max 34.67 at 2026-03-10T04:30:00Z, last 30.22\n2026-03-10T02:00:00Z 0.56\n2026-03-10T02:05:00Z 0.43\n2026-03-10T02:10:00Z 0.53\n2026-03-10T02:15:00Z 0.46\n2026-03-10T02:20:00Z 0.6\n2026-03-10T02:25:00Z 0.45\n2026-03-10T02:30:00Z 0.77\n2026-03-10T02:35:00Z 0.54\n2026-03-10T02:40:00Z 0.65\n2026-03-10T02:45:00Z 0.39\n2026-03-10T02:50:00Z 0.22\n2026-03-10T02:55:00Z 0.65\n2026-03-10T03:00:00Z 0.5\n2026-03-10T03:05:00Z 0.81\n2026-03-10T03:10:00Z 0.53\n2026-03-10T03:15:00Z 0.47\n2026-03-10T03:20:00Z 0.39\n2026-03-10T03:25:00Z 0.43\n2026-03-10T03:30:00Z 0.22\n2026-03-10T03:35:00Z 0.4\n2026-03-10T03:40:00Z 0.41\n2026-03-10T03:45:00Z 0.23\n2026-03-10T03:50:00Z 0.5\n2026-03-10T03:55:00Z 0.59\n2026-03-10T04:00:00Z 0.73\n2026-03-10T04:05:00Z 0.52\n2026-03-10T04:10:00Z 32.64\n2026-03-10T04:15:00Z 32.95\n2026-03-10T04:20:00Z 32.81\n2026-03-10T04:25:00Z 33.19\n2026-03-10T04:30:00Z 34.67\n2026-03-10T04:35:00Z 33.11\n2026-03-10T04:40:00Z 33.9\n2026-03-10T04:45:00Z 32.39\n2026-03-10T04:50:00Z 32.28\n2026-03-10T04:55:00Z 30.22"
+  },
+  {
+   "turn": 7,
+   "type": "report",
+   "arguments": {
+    "action_target": "pricing-api",
+    "action_type": "open_ticket",
+    "component": "pricing-api",
+    "confidence": "high",
+    "evidence": [
+     "2026-03-10T04:10:00Z ERROR api-gateway: upstream pricing-api: connection refused (dial tcp 10.0.3.14:8443)",
+     "2026-03-10T04:10:12Z ERROR pricing-api: health check failing: database primary unreachable",
+     "api-gateway error_rate spiked to 32.64% at 2026-03-10T04:10:00Z, reaching 34.67% at 04:30Z",
+     "2026-03-10T03:45:00Z api-gateway v2.4.8 deploy (bump http client timeout to 5s) \u2013 unrelated to failure",
+     "2026-03-10T02:50:00Z pricing-api v1.1.2 deploy (tidy imports) \u2013 before incident"
+    ],
+    "root_cause_category": "dependency_outage",
+    "summary": "Pricing API cannot reach its primary database (health check failures) causing connection refused errors for api-gateway, leading to a 5xx surge."
+   },
+   "result": "accepted"
+  }
+ ],
+ "input_tokens": 17439,
+ "output_tokens": 1208,
+ "guard_redactions": 0,
+ "guard_blocks": 0
+}

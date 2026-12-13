@@ -1,0 +1,100 @@
+{
+ "scenario_id": "bad_deploy-3",
+ "report": {
+  "action_target": "profile-service",
+  "action_type": "rollback_deploy",
+  "component": "profile-service",
+  "confidence": "high",
+  "evidence": [
+   "2026-03-10T03:52:00Z profile-service v4.2.9 by dana: Refactor request handling and add currency conversion",
+   "2026-03-10T03:54:00Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle",
+   "2026-03-10T03:55:00Z profile-service error_rate spikes to 26.36% (metric)",
+   "2026-03-10T04:07:55Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle"
+  ],
+  "root_cause_category": "bad_deploy",
+  "summary": "The deploy at 03:52 introduced currency conversion code that accessed a null 'currency' field, causing NullPointerExceptions and a rapid rise in error rate. Rolling back to the previous version should restore service stability."
+ },
+ "steps": 5,
+ "stop_reason": "report",
+ "trace": [
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "name": "list_deploys",
+   "arguments": {
+    "service": "profile-service"
+   },
+   "result": "2026-03-10T02:46:00Z profile-service v4.8.4 by priya: Add unit tests for date parsing\n2026-03-10T03:52:00Z profile-service v4.2.9 by dana: Refactor request handling and add currency conversion"
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T04:10:00Z",
+    "level": "ERROR",
+    "limit": 40,
+    "service": "profile-service",
+    "start": "2026-03-10T03:50:00Z"
+   },
+   "result": "8 matching lines (ERROR 8), showing the 8 most recent, newest first\n2026-03-10T04:07:55Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle\n2026-03-10T04:06:28Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle\n2026-03-10T04:05:20Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle\n2026-03-10T04:02:54Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle\n2026-03-10T04:01:41Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle\n2026-03-10T03:59:09Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle\n2026-03-10T03:56:13Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle\n2026-03-10T03:54:00Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle"
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T04:10:00Z",
+    "level": "WARN",
+    "limit": 20,
+    "service": "profile-service",
+    "start": "2026-03-10T03:50:00Z"
+   },
+   "result": "0 matching lines (none), showing the 0 most recent, newest first"
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "name": "list_config_changes",
+   "arguments": {
+    "service": "profile-service"
+   },
+   "result": "2026-03-10T02:45:00Z profile-service log_level: info -> info,debug by li"
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "name": "query_metric",
+   "arguments": {
+    "end": "2026-03-10T05:00:00Z",
+    "metric": "error_rate",
+    "service": "profile-service",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "profile-service error_rate (36 points)\nsummary: min 0.25, max 26.67 at 2026-03-10T04:30:00Z, last 24.47\n2026-03-10T02:00:00Z 0.63\n2026-03-10T02:05:00Z 0.63\n2026-03-10T02:10:00Z 0.42\n2026-03-10T02:15:00Z 0.34\n2026-03-10T02:20:00Z 0.25\n2026-03-10T02:25:00Z 0.68\n2026-03-10T02:30:00Z 0.67\n2026-03-10T02:35:00Z 0.53\n2026-03-10T02:40:00Z 0.59\n2026-03-10T02:45:00Z 0.3\n2026-03-10T02:50:00Z 0.47\n2026-03-10T02:55:00Z 0.42\n2026-03-10T03:00:00Z 0.38\n2026-03-10T03:05:00Z 0.53\n2026-03-10T03:10:00Z 0.39\n2026-03-10T03:15:00Z 0.38\n2026-03-10T03:20:00Z 0.6\n2026-03-10T03:25:00Z 0.54\n2026-03-10T03:30:00Z 0.54\n2026-03-10T03:35:00Z 0.33\n2026-03-10T03:40:00Z 0.3\n2026-03-10T03:45:00Z 0.58\n2026-03-10T03:50:00Z 0.77\n2026-03-10T03:55:00Z 26.36\n2026-03-10T04:00:00Z 23.81\n2026-03-10T04:05:00Z 25.57\n2026-03-10T04:10:00Z 24.13\n2026-03-10T04:15:00Z 25.82\n2026-03-10T04:20:00Z 25.5\n2026-03-10T04:25:00Z 24.5\n2026-03-10T04:30:00Z 26.67\n2026-03-10T04:35:00Z 23.92\n2026-03-10T04:40:00Z 24.67\n2026-03-10T04:45:00Z 23.66\n2026-03-10T04:50:00Z 23.95\n2026-03-10T04:55:00Z 24.47"
+  },
+  {
+   "turn": 6,
+   "type": "report",
+   "arguments": {
+    "action_target": "profile-service",
+    "action_type": "rollback_deploy",
+    "component": "profile-service",
+    "confidence": "high",
+    "evidence": [
+     "2026-03-10T03:52:00Z profile-service v4.2.9 by dana: Refactor request handling and add currency conversion",
+     "2026-03-10T03:54:00Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle",
+     "2026-03-10T03:55:00Z profile-service error_rate spikes to 26.36% (metric)",
+     "2026-03-10T04:07:55Z ERROR profile-service: NullPointerException: field 'currency' is null in ProfileServiceHandler.handle"
+    ],
+    "root_cause_category": "bad_deploy",
+    "summary": "The deploy at 03:52 introduced currency conversion code that accessed a null 'currency' field, causing NullPointerExceptions and a rapid rise in error rate. Rolling back to the previous version should restore service stability."
+   },
+   "result": "accepted"
+  }
+ ],
+ "input_tokens": 9023,
+ "output_tokens": 1305,
+ "guard_redactions": 0,
+ "guard_blocks": 0
+}

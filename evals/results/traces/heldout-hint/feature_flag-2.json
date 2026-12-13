@@ -1,0 +1,147 @@
+{
+ "scenario_id": "feature_flag-2",
+ "report": {
+  "action_target": "feed-service",
+  "action_type": "toggle_feature_flag",
+  "component": "feed-service",
+  "confidence": "high",
+  "evidence": [
+   "2026-03-10T04:01:00Z config change feed-service recs_v2_pipeline: off -> on (100%) by priya",
+   "feed-service error_rate max 19.28% at 2026-03-10T04:35:00Z, rising from <1% before 04:05",
+   "2026-03-10T04:03:00Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)",
+   "2026-03-10T04:04:29Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)",
+   "2026-03-10T04:05:00Z feed-service error_rate 17.55% (first spike after config change)"
+  ],
+  "root_cause_category": "feature_flag",
+  "summary": "Enabling the recs_v2_pipeline feature flag at 04:01 triggered an experimental code path that timed out when calling model-v2, causing a rapid rise in feed-service error rate to 18%+. Disabling the flag should stop the errors."
+ },
+ "steps": 9,
+ "stop_reason": "report",
+ "trace": [
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "name": "suggest_hypotheses",
+   "arguments": {},
+   "result": "leads, best first (verify before reporting):\n1. feature_flag (runbook match)\n2. bad_deploy (runbook match)\n3. dependency_outage (runbook match)\nmost relevant evidence:\n- [log] ERROR feed-service x31 between 2026-03-10T04:03:00Z and 2026-03-10T05:01:36Z: timeout in experimental code path (call to model-v2 after 2000ms)\n- [log] INFO auth-service x3 between 2026-03-10T04:09:45Z and 2026-03-10T04:47:00Z: cache hit ratio 0.93\n- [log] WARN auth-service: retrying connection to redis (attempt 1)\n- [log] INFO feed-service x3 between 2026-03-10T04:15:43Z and 2026-03-10T04:59:37Z: GET /health 200 2ms\n- [deploy] deploy api-gateway v3.13.3 by priya: Fix typo in error message\n- [config] config change feed-service recs_v2_pipeline: off -> on (100%) by priya\nsimilar past incidents (the cause may differ):\n- feature_flag-1: feature_flag\n- dependency_outage-1: dependency_outage (disagrees with the runbook's top lead, feature_flag)"
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "name": "list_deploys",
+   "arguments": {
+    "service": "feed-service"
+   },
+   "result": "2026-03-10T02:27:00Z feed-service v3.20.8 by li: Tidy imports"
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "name": "list_config_changes",
+   "arguments": {
+    "service": "feed-service"
+   },
+   "result": "2026-03-10T02:32:00Z feed-service request_timeout_ms: 2000 -> 2000 by tom\n2026-03-10T02:39:00Z feed-service log_level: info -> info,debug by dana\n2026-03-10T04:01:00Z feed-service recs_v2_pipeline: off -> on (100%) by priya"
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T05:30:00Z",
+    "level": "ERROR",
+    "limit": 40,
+    "service": "feed-service",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "31 matching lines (ERROR 31), showing the 31 most recent, newest first\n2026-03-10T05:01:36Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:59:17Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:58:13Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:56:07Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:54:08Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:51:19Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:48:35Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:47:31Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:46:29Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:45:02Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:42:24Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:39:30Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:37:44Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:36:03Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:34:10Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:31:11Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:29:56Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:27:54Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:26:04Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:23:41Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:22:20Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:21:09Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:19:10Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:17:12Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:14:53Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:13:16Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:11:56Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:08:59Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:07:27Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:04:29Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)\n2026-03-10T04:03:00Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)"
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T05:30:00Z",
+    "level": "ERROR",
+    "limit": 20,
+    "service": "model-v2",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "0 matching lines (none), showing the 0 most recent, newest first"
+  },
+  {
+   "turn": 6,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T05:30:00Z",
+    "level": "WARN",
+    "limit": 20,
+    "service": "feed-service",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "4 matching lines (WARN 4), showing the 4 most recent, newest first\n2026-03-10T04:22:51Z WARN feed-service: retrying connection to redis (attempt 1)\n2026-03-10T03:43:58Z WARN feed-service: retrying connection to redis (attempt 1)\n2026-03-10T03:01:45Z WARN feed-service: GC pause 120ms\n2026-03-10T02:38:20Z WARN feed-service: slow response from cache (85ms)"
+  },
+  {
+   "turn": 7,
+   "type": "tool_call",
+   "name": "query_metric",
+   "arguments": {
+    "end": "2026-03-10T05:30:00Z",
+    "metric": "error_rate",
+    "service": "model-v2",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "error: no metrics for 'model-v2'. Services: ['api-gateway', 'auth-service', 'cache-proxy', 'feed-service']"
+  },
+  {
+   "turn": 8,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T05:30:00Z",
+    "level": "WARN",
+    "limit": 20,
+    "service": "model-v2",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "0 matching lines (none), showing the 0 most recent, newest first"
+  },
+  {
+   "turn": 9,
+   "type": "tool_call",
+   "name": "query_metric",
+   "arguments": {
+    "end": "2026-03-10T05:30:00Z",
+    "metric": "error_rate",
+    "service": "feed-service",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "feed-service error_rate (36 points)\nsummary: min 0.25, max 19.28 at 2026-03-10T04:35:00Z, last 18.71\n2026-03-10T02:00:00Z 0.52\n2026-03-10T02:05:00Z 0.37\n2026-03-10T02:10:00Z 0.5\n2026-03-10T02:15:00Z 0.27\n2026-03-10T02:20:00Z 0.4\n2026-03-10T02:25:00Z 0.62\n2026-03-10T02:30:00Z 0.94\n2026-03-10T02:35:00Z 0.3\n2026-03-10T02:40:00Z 0.32\n2026-03-10T02:45:00Z 0.48\n2026-03-10T02:50:00Z 0.82\n2026-03-10T02:55:00Z 0.64\n2026-03-10T03:00:00Z 0.39\n2026-03-10T03:05:00Z 0.59\n2026-03-10T03:10:00Z 0.59\n2026-03-10T03:15:00Z 0.68\n2026-03-10T03:20:00Z 0.69\n2026-03-10T03:25:00Z 0.47\n2026-03-10T03:30:00Z 0.52\n2026-03-10T03:35:00Z 0.25\n2026-03-10T03:40:00Z 0.37\n2026-03-10T03:45:00Z 0.63\n2026-03-10T03:50:00Z 0.7\n2026-03-10T03:55:00Z 0.79\n2026-03-10T04:00:00Z 0.81\n2026-03-10T04:05:00Z 17.55\n2026-03-10T04:10:00Z 16.45\n2026-03-10T04:15:00Z 17.5\n2026-03-10T04:20:00Z 17.41\n2026-03-10T04:25:00Z 18.37\n2026-03-10T04:30:00Z 18.03\n2026-03-10T04:35:00Z 19.28\n2026-03-10T04:40:00Z 17.12\n2026-03-10T04:45:00Z 16.75\n2026-03-10T04:50:00Z 19.03\n2026-03-10T04:55:00Z 18.71"
+  },
+  {
+   "turn": 10,
+   "type": "report",
+   "arguments": {
+    "action_target": "feed-service",
+    "action_type": "toggle_feature_flag",
+    "component": "feed-service",
+    "confidence": "high",
+    "evidence": [
+     "2026-03-10T04:01:00Z config change feed-service recs_v2_pipeline: off -> on (100%) by priya",
+     "feed-service error_rate max 19.28% at 2026-03-10T04:35:00Z, rising from <1% before 04:05",
+     "2026-03-10T04:03:00Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)",
+     "2026-03-10T04:04:29Z ERROR feed-service: timeout in experimental code path (call to model-v2 after 2000ms)",
+     "2026-03-10T04:05:00Z feed-service error_rate 17.55% (first spike after config change)"
+    ],
+    "root_cause_category": "feature_flag",
+    "summary": "Enabling the recs_v2_pipeline feature flag at 04:01 triggered an experimental code path that timed out when calling model-v2, causing a rapid rise in feed-service error rate to 18%+. Disabling the flag should stop the errors."
+   },
+   "result": "accepted"
+  }
+ ],
+ "input_tokens": 26111,
+ "output_tokens": 2010,
+ "guard_redactions": 0,
+ "guard_blocks": 0
+}

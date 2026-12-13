@@ -1,0 +1,111 @@
+{
+ "scenario_id": "memory_leak-3",
+ "report": {
+  "action_target": "report-service",
+  "action_type": "rollback_deploy",
+  "component": "report-service",
+  "confidence": "high",
+  "evidence": [
+   "2026-03-10T04:30:00Z ERROR report-service: container restarted: OOMKilled (exit code 137)",
+   "2026-03-10T04:15:00Z ERROR report-service: container restarted: OOMKilled (exit code 137)",
+   "2026-03-10T04:00:00Z ERROR report-service: container restarted: OOMKilled (exit code 137)",
+   "2026-03-10T03:52:00Z WARN report-service: heap usage 93% of limit (1905MB/2048MB)",
+   "2026-03-10T03:35:00Z WARN report-service: heap usage 85% of limit (1741MB/2048MB)",
+   "report-service memory_mb max 1977.1 MB at 2026-03-10T03:55:00Z"
+  ],
+  "root_cause_category": "memory_leak",
+  "summary": "The report-service pod restarted three times due to OOMKilled errors. Memory usage rose steadily, peaking near the container limit (1977 MB of 2048 MB) before each restart, and WARN logs show high heap usage. This pattern indicates a memory leak introduced in the recent deploy (v4.18.0). Rolling back to the previous version should stop the leak."
+ },
+ "steps": 6,
+ "stop_reason": "report",
+ "trace": [
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "name": "suggest_hypotheses",
+   "arguments": {},
+   "result": "leads, best first (verify before reporting):\n1. memory_leak (runbook match)\n2. dependency_outage (runbook match)\n3. expired_certificate (runbook match)\nmost relevant evidence:\n- [log] ERROR report-service x3 between 2026-03-10T04:00:00Z and 2026-03-10T04:30:00Z: container restarted: OOMKilled (exit code 137)\n- [log] WARN report-service x2 between 2026-03-10T03:35:00Z and 2026-03-10T03:52:00Z: heap usage 93% of limit (1905MB/2048MB)\n- [log] WARN report-service: GC pause 120ms\n- [log] WARN report-service: retrying connection to redis (attempt 1)\n- [deploy] deploy report-service v4.18.0 by tom: Add unit tests for date parsing\n- [config] config change api-gateway log_level: info -> info,debug by dana\nsimilar past incidents (the cause may differ):\n- memory_leak-0: memory_leak\n- dependency_outage-1: dependency_outage (disagrees with the runbook's top lead, memory_leak)"
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "name": "list_deploys",
+   "arguments": {
+    "service": "report-service"
+   },
+   "result": "2026-03-10T02:48:00Z report-service v4.18.0 by tom: Add unit tests for date parsing\n2026-03-10T03:00:00Z report-service v1.18.6 by li: Update documentation link in health endpoint"
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "name": "list_config_changes",
+   "arguments": {
+    "service": "report-service"
+   },
+   "result": "no config changes"
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T04:57:44Z",
+    "level": "ERROR",
+    "limit": 20,
+    "service": "report-service",
+    "start": "2026-03-10T02:00:30Z"
+   },
+   "result": "3 matching lines (ERROR 3), showing the 3 most recent, newest first\n2026-03-10T04:30:00Z ERROR report-service: container restarted: OOMKilled (exit code 137)\n2026-03-10T04:15:00Z ERROR report-service: container restarted: OOMKilled (exit code 137)\n2026-03-10T04:00:00Z ERROR report-service: container restarted: OOMKilled (exit code 137)"
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "name": "query_metric",
+   "arguments": {
+    "end": "2026-03-10T04:57:44Z",
+    "metric": "memory_mb",
+    "service": "report-service",
+    "start": "2026-03-10T02:00:30Z"
+   },
+   "result": "report-service memory_mb (35 points)\nsummary: min 591.93, max 1977.1 at 2026-03-10T03:55:00Z, last 1556.8\n2026-03-10T02:05:00Z 816.7\n2026-03-10T02:10:00Z 814.84\n2026-03-10T02:15:00Z 800.95\n2026-03-10T02:20:00Z 832.27\n2026-03-10T02:25:00Z 786.05\n2026-03-10T02:30:00Z 602.42\n2026-03-10T02:35:00Z 664.25\n2026-03-10T02:40:00Z 757.01\n2026-03-10T02:45:00Z 840.28\n2026-03-10T02:50:00Z 918.04\n2026-03-10T02:55:00Z 993.81\n2026-03-10T03:00:00Z 1090.98\n2026-03-10T03:05:00Z 1169.19\n2026-03-10T03:10:00Z 1233.42\n2026-03-10T03:15:00Z 1315.44\n2026-03-10T03:20:00Z 1404.0\n2026-03-10T03:25:00Z 1478.25\n2026-03-10T03:30:00Z 1566.39\n2026-03-10T03:35:00Z 1642.25\n2026-03-10T03:40:00Z 1739.58\n2026-03-10T03:45:00Z 1801.75\n2026-03-10T03:50:00Z 1890.5\n2026-03-10T03:55:00Z 1977.1\n2026-03-10T04:00:00Z 606.85\n2026-03-10T04:05:00Z 1074.69\n2026-03-10T04:10:00Z 1559.18\n2026-03-10T04:15:00Z 591.93\n2026-03-10T04:20:00Z 1079.38\n2026-03-10T04:25:00Z 1559.64\n2026-03-10T04:30:00Z 599.88\n2026-03-10T04:35:00Z 1086.67\n2026-03-10T04:40:00Z 1560.46\n2026-03-10T04:45:00Z 601.58\n2026-03-10T04:50:00Z 1081.25\n2026-03-10T04:55:00Z 1556.8"
+  },
+  {
+   "turn": 6,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T04:57:44Z",
+    "level": "WARN",
+    "limit": 20,
+    "service": "report-service",
+    "start": "2026-03-10T02:00:30Z"
+   },
+   "result": "6 matching lines (WARN 6), showing the 6 most recent, newest first\n2026-03-10T04:17:25Z WARN report-service: GC pause 120ms\n2026-03-10T04:16:09Z WARN report-service: retrying connection to redis (attempt 1)\n2026-03-10T03:52:00Z WARN report-service: heap usage 93% of limit (1905MB/2048MB)\n2026-03-10T03:35:00Z WARN report-service: heap usage 85% of limit (1741MB/2048MB)\n2026-03-10T03:21:21Z WARN report-service: request queue depth 14\n2026-03-10T02:27:06Z WARN report-service: slow response from cache (85ms)"
+  },
+  {
+   "turn": 7,
+   "type": "report",
+   "arguments": {
+    "action_target": "report-service",
+    "action_type": "rollback_deploy",
+    "component": "report-service",
+    "confidence": "high",
+    "evidence": [
+     "2026-03-10T04:30:00Z ERROR report-service: container restarted: OOMKilled (exit code 137)",
+     "2026-03-10T04:15:00Z ERROR report-service: container restarted: OOMKilled (exit code 137)",
+     "2026-03-10T04:00:00Z ERROR report-service: container restarted: OOMKilled (exit code 137)",
+     "2026-03-10T03:52:00Z WARN report-service: heap usage 93% of limit (1905MB/2048MB)",
+     "2026-03-10T03:35:00Z WARN report-service: heap usage 85% of limit (1741MB/2048MB)",
+     "report-service memory_mb max 1977.1 MB at 2026-03-10T03:55:00Z"
+    ],
+    "root_cause_category": "memory_leak",
+    "summary": "The report-service pod restarted three times due to OOMKilled errors. Memory usage rose steadily, peaking near the container limit (1977 MB of 2048 MB) before each restart, and WARN logs show high heap usage. This pattern indicates a memory leak introduced in the recent deploy (v4.18.0). Rolling back to the previous version should stop the leak."
+   },
+   "result": "accepted"
+  }
+ ],
+ "input_tokens": 13480,
+ "output_tokens": 1532,
+ "guard_redactions": 0,
+ "guard_blocks": 0
+}
