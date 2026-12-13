@@ -1,0 +1,87 @@
+{
+ "scenario_id": "bad_deploy-2",
+ "report": {
+  "action_target": "pricing-service",
+  "action_type": "rollback_deploy",
+  "component": "pricing-service",
+  "confidence": "high",
+  "evidence": [
+   "2026-03-10T04:03:00Z pricing-service v2.6.7 by tom: Refactor request handling and add currency conversion",
+   "2026-03-10T04:05:00Z error_rate spikes to 22.15% (from ~0.34% at 04:00) and rises to >23% thereafter",
+   "2026-03-10T04:14:39Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle",
+   "Subsequent ERROR logs every few minutes showing same NullPointerException for 'currency' field"
+  ],
+  "root_cause_category": "bad_deploy",
+  "summary": "A recent deploy at 04:03 introduced currency conversion logic that assumes a non-null 'currency' field. Requests lacking this field cause NullPointerExceptions, driving error_rate above threshold. Rolling back to previous version should restore service stability."
+ },
+ "steps": 4,
+ "stop_reason": "report",
+ "trace": [
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "name": "list_deploys",
+   "arguments": {
+    "service": "pricing-service"
+   },
+   "result": "2026-03-10T02:18:00Z pricing-service v1.8.5 by priya: Update documentation link in health endpoint\n2026-03-10T04:03:00Z pricing-service v2.6.7 by tom: Refactor request handling and add currency conversion"
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T05:00:00Z",
+    "level": "ERROR",
+    "limit": 20,
+    "service": "pricing-service",
+    "start": "2026-03-10T04:00:00Z"
+   },
+   "result": "25 matching lines (ERROR 25), showing the 20 most recent, newest first\n2026-03-10T04:59:15Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:56:20Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:53:22Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:51:02Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:48:32Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:45:59Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:43:51Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:41:29Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:40:14Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:38:39Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:35:51Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:32:58Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:30:21Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:28:04Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:26:08Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:23:30Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:21:55Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:19:21Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:16:46Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle\n2026-03-10T04:14:39Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle"
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "name": "list_config_changes",
+   "arguments": {
+    "service": "pricing-service"
+   },
+   "result": "no config changes"
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "name": "query_metric",
+   "arguments": {
+    "end": "2026-03-10T05:10:00Z",
+    "metric": "error_rate",
+    "service": "pricing-service",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "pricing-service error_rate (36 points)\nsummary: min 0.11, max 25.41 at 2026-03-10T04:35:00Z, last 22.65\n2026-03-10T02:00:00Z 0.49\n2026-03-10T02:05:00Z 0.57\n2026-03-10T02:10:00Z 0.39\n2026-03-10T02:15:00Z 0.53\n2026-03-10T02:20:00Z 0.47\n2026-03-10T02:25:00Z 0.73\n2026-03-10T02:30:00Z 0.55\n2026-03-10T02:35:00Z 0.69\n2026-03-10T02:40:00Z 0.49\n2026-03-10T02:45:00Z 0.11\n2026-03-10T02:50:00Z 0.48\n2026-03-10T02:55:00Z 0.6\n2026-03-10T03:00:00Z 0.52\n2026-03-10T03:05:00Z 0.24\n2026-03-10T03:10:00Z 0.33\n2026-03-10T03:15:00Z 0.76\n2026-03-10T03:20:00Z 0.31\n2026-03-10T03:25:00Z 0.61\n2026-03-10T03:30:00Z 0.45\n2026-03-10T03:35:00Z 0.65\n2026-03-10T03:40:00Z 0.74\n2026-03-10T03:45:00Z 0.61\n2026-03-10T03:50:00Z 0.49\n2026-03-10T03:55:00Z 0.64\n2026-03-10T04:00:00Z 0.34\n2026-03-10T04:05:00Z 22.15\n2026-03-10T04:10:00Z 24.57\n2026-03-10T04:15:00Z 24.37\n2026-03-10T04:20:00Z 24.13\n2026-03-10T04:25:00Z 22.69\n2026-03-10T04:30:00Z 22.66\n2026-03-10T04:35:00Z 25.41\n2026-03-10T04:40:00Z 21.41\n2026-03-10T04:45:00Z 22.28\n2026-03-10T04:50:00Z 23.44\n2026-03-10T04:55:00Z 22.65"
+  },
+  {
+   "turn": 5,
+   "type": "report",
+   "arguments": {
+    "action_target": "pricing-service",
+    "action_type": "rollback_deploy",
+    "component": "pricing-service",
+    "confidence": "high",
+    "evidence": [
+     "2026-03-10T04:03:00Z pricing-service v2.6.7 by tom: Refactor request handling and add currency conversion",
+     "2026-03-10T04:05:00Z error_rate spikes to 22.15% (from ~0.34% at 04:00) and rises to >23% thereafter",
+     "2026-03-10T04:14:39Z ERROR pricing-service: NullPointerException: field 'currency' is null in PricingServiceHandler.handle",
+     "Subsequent ERROR logs every few minutes showing same NullPointerException for 'currency' field"
+    ],
+    "root_cause_category": "bad_deploy",
+    "summary": "A recent deploy at 04:03 introduced currency conversion logic that assumes a non-null 'currency' field. Requests lacking this field cause NullPointerExceptions, driving error_rate above threshold. Rolling back to previous version should restore service stability."
+   },
+   "result": "accepted"
+  }
+ ],
+ "input_tokens": 8448,
+ "output_tokens": 935,
+ "guard_redactions": 0,
+ "guard_blocks": 0
+}

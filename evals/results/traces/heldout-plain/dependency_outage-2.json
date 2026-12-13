@@ -1,0 +1,149 @@
+{
+ "scenario_id": "dependency_outage-2",
+ "report": {
+  "action_target": "tax-service",
+  "action_type": "open_ticket",
+  "component": "tax-service",
+  "confidence": "high",
+  "evidence": [
+   "2026-03-10T04:00:00Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)",
+   "2026-03-10T04:01:31Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)",
+   "2026-03-10T04:23:07Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:24:15Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:27:00Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:29:22Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:31:17Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:33:33Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:35:02Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:36:12Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:38:44Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:40:26Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:43:06Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:45:38Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:47:18Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:48:21Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:50:58Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:52:21Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:54:46Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:56:22Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:58:47Z ERROR tax-service: health check failing: database primary unreachable",
+   "2026-03-10T04:59:57Z ERROR tax-service: health check failing: database primary unreachable"
+  ],
+  "root_cause_category": "dependency_outage",
+  "summary": "api-gateway 5xx surge caused by connection refusals to tax-service, which is failing health checks due to its database primary being unreachable, indicating a dependency outage."
+ },
+ "steps": 6,
+ "stop_reason": "report",
+ "trace": [
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "name": "list_deploys",
+   "arguments": {
+    "service": "api-gateway"
+   },
+   "result": "2026-03-10T02:26:00Z api-gateway v4.7.4 by dana: Tidy imports\n2026-03-10T03:35:00Z api-gateway v4.10.9 by li: Bump http client timeout to 5s"
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T04:59:57Z",
+    "level": "ERROR",
+    "limit": 40,
+    "service": "api-gateway",
+    "start": "2026-03-10T02:00:30Z"
+   },
+   "result": "32 matching lines (ERROR 32), showing the 32 most recent, newest first\n2026-03-10T04:59:45Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:58:35Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:56:10Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:54:34Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:52:09Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:50:46Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:48:09Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:47:06Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:45:26Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:42:54Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:40:14Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:38:32Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:36:00Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:34:50Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:33:21Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:31:05Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:29:10Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:26:48Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:24:03Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:22:55Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:19:57Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:18:06Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:16:18Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:14:54Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:13:26Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:11:40Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:09:52Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:07:55Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:06:37Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:04:14Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:01:31Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)\n2026-03-10T04:00:00Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)"
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "name": "query_metric",
+   "arguments": {
+    "end": "2026-03-10T04:59:57Z",
+    "metric": "error_rate",
+    "service": "api-gateway",
+    "start": "2026-03-10T02:00:30Z"
+   },
+   "result": "api-gateway error_rate (35 points)\nsummary: min 0.17, max 38.26 at 2026-03-10T04:50:00Z, last 31.66\n2026-03-10T02:05:00Z 0.39\n2026-03-10T02:10:00Z 0.45\n2026-03-10T02:15:00Z 0.48\n2026-03-10T02:20:00Z 0.68\n2026-03-10T02:25:00Z 0.45\n2026-03-10T02:30:00Z 0.65\n2026-03-10T02:35:00Z 0.45\n2026-03-10T02:40:00Z 0.43\n2026-03-10T02:45:00Z 0.57\n2026-03-10T02:50:00Z 0.66\n2026-03-10T02:55:00Z 0.53\n2026-03-10T03:00:00Z 0.47\n2026-03-10T03:05:00Z 0.33\n2026-03-10T03:10:00Z 0.67\n2026-03-10T03:15:00Z 0.44\n2026-03-10T03:20:00Z 0.6\n2026-03-10T03:25:00Z 0.25\n2026-03-10T03:30:00Z 0.42\n2026-03-10T03:35:00Z 0.17\n2026-03-10T03:40:00Z 0.42\n2026-03-10T03:45:00Z 0.54\n2026-03-10T03:50:00Z 0.42\n2026-03-10T03:55:00Z 0.58\n2026-03-10T04:00:00Z 37.27\n2026-03-10T04:05:00Z 31.25\n2026-03-10T04:10:00Z 32.38\n2026-03-10T04:15:00Z 35.55\n2026-03-10T04:20:00Z 37.76\n2026-03-10T04:25:00Z 31.92\n2026-03-10T04:30:00Z 36.53\n2026-03-10T04:35:00Z 37.11\n2026-03-10T04:40:00Z 32.98\n2026-03-10T04:45:00Z 35.02\n2026-03-10T04:50:00Z 38.26\n2026-03-10T04:55:00Z 31.66"
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T04:59:57Z",
+    "level": "ERROR",
+    "limit": 20,
+    "service": "tax-service",
+    "start": "2026-03-10T02:00:30Z"
+   },
+   "result": "32 matching lines (ERROR 32), showing the 20 most recent, newest first\n2026-03-10T04:59:57Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:58:47Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:56:22Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:54:46Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:52:21Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:50:58Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:48:21Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:47:18Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:45:38Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:43:06Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:40:26Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:38:44Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:36:12Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:35:02Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:33:33Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:31:17Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:29:22Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:27:00Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:24:15Z ERROR tax-service: health check failing: database primary unreachable\n2026-03-10T04:23:07Z ERROR tax-service: health check failing: database primary unreachable"
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "name": "list_deploys",
+   "arguments": {
+    "service": "tax-service"
+   },
+   "result": "2026-03-10T02:15:00Z tax-service v2.20.2 by dana: Add unit tests for date parsing"
+  },
+  {
+   "turn": 6,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T04:00:00Z",
+    "level": "WARN",
+    "limit": 20,
+    "service": "tax-service",
+    "start": "2026-03-10T02:00:30Z"
+   },
+   "result": "4 matching lines (WARN 4), showing the 4 most recent, newest first\n2026-03-10T03:56:53Z WARN tax-service: request queue depth 14\n2026-03-10T03:41:13Z WARN tax-service: request queue depth 14\n2026-03-10T02:45:57Z WARN tax-service: request queue depth 14\n2026-03-10T02:45:45Z WARN tax-service: GC pause 120ms"
+  },
+  {
+   "turn": 7,
+   "type": "report",
+   "arguments": {
+    "action_target": "tax-service",
+    "action_type": "open_ticket",
+    "component": "tax-service",
+    "confidence": "high",
+    "evidence": [
+     "2026-03-10T04:00:00Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)",
+     "2026-03-10T04:01:31Z ERROR api-gateway: upstream tax-service: connection refused (dial tcp 10.0.3.14:8443)",
+     "2026-03-10T04:23:07Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:24:15Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:27:00Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:29:22Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:31:17Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:33:33Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:35:02Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:36:12Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:38:44Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:40:26Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:43:06Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:45:38Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:47:18Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:48:21Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:50:58Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:52:21Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:54:46Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:56:22Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:58:47Z ERROR tax-service: health check failing: database primary unreachable",
+     "2026-03-10T04:59:57Z ERROR tax-service: health check failing: database primary unreachable"
+    ],
+    "root_cause_category": "dependency_outage",
+    "summary": "api-gateway 5xx surge caused by connection refusals to tax-service, which is failing health checks due to its database primary being unreachable, indicating a dependency outage."
+   },
+   "result": "accepted"
+  }
+ ],
+ "input_tokens": 19340,
+ "output_tokens": 1973,
+ "guard_redactions": 0,
+ "guard_blocks": 0
+}

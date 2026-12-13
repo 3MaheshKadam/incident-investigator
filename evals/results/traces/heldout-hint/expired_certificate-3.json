@@ -1,0 +1,109 @@
+{
+ "scenario_id": "expired_certificate-3",
+ "report": {
+  "action_target": "webhook-service",
+  "action_type": "open_ticket",
+  "component": "webhook-service",
+  "confidence": "high",
+  "evidence": [
+   "2026-03-10T04:58:25Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:58:25Z is after 2026-03-10T04:00:00Z",
+   "2026-03-10T04:00:00Z webhook-service error_rate 95.32%",
+   "2026-03-10T04:05:00Z webhook-service error_rate 98.77%",
+   "2026-03-10T04:25:00Z webhook-service error_rate max 98.87%",
+   "2026-03-10T04:00:00Z to 2026-03-10T04:58:25Z many ERROR lines showing TLS handshake failed due to expired certificate"
+  ],
+  "root_cause_category": "expired_certificate",
+  "summary": "TLS handshake failures began at 04:00Z as the webhook-service's TLS certificate expired, causing error_rate to jump above 95% and triggering the alert."
+ },
+ "steps": 6,
+ "stop_reason": "report",
+ "trace": [
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "name": "suggest_hypotheses",
+   "arguments": {},
+   "result": "leads, best first (verify before reporting):\n1. expired_certificate (runbook match)\n2. bad_deploy (runbook match)\n3. dependency_outage (runbook match)\nmost relevant evidence:\n- [log] ERROR webhook-service x47 between 2026-03-10T04:00:00Z and 2026-03-10T04:58:25Z: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:58:25Z is after 2026-03-10T04:00:00Z\n- [log] WARN webhook-service x2 between 2026-03-10T02:00:02Z and 2026-03-10T04:35:00Z: slow response from cache (85ms)\n- [log] WARN cache-proxy: retrying connection to redis (attempt 1)\n- [log] INFO webhook-service x8 between 2026-03-10T02:34:00Z and 2026-03-10T04:31:03Z: connection pool: 6/20 in use\n- [deploy] deploy webhook-service v1.19.3 by tom: Bump logging library patch version\n- [config] config change webhook-service connection_pool_size: 20 -> 40 by tom\nsimilar past incidents (the cause may differ):\n- expired_certificate-1: expired_certificate\n- dependency_outage-0: dependency_outage (disagrees with the runbook's top lead, expired_certificate)"
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "name": "list_deploys",
+   "arguments": {
+    "service": "webhook-service"
+   },
+   "result": "2026-03-10T01:30:00Z webhook-service v1.19.3 by tom: Bump logging library patch version"
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T05:00:00Z",
+    "level": "ERROR",
+    "limit": 20,
+    "service": "webhook-service",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "47 matching lines (ERROR 47), showing the 20 most recent, newest first\n2026-03-10T04:58:25Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:58:25Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:57:52Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:57:52Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:56:04Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:56:04Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:55:24Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:55:24Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:54:19Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:54:19Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:53:40Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:53:40Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:52:08Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:52:08Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:51:09Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:51:09Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:50:04Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:50:04Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:48:33Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:48:33Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:46:37Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:46:37Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:44:54Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:44:54Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:42:57Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:42:57Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:41:54Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:41:54Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:40:44Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:40:44Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:38:45Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:38:45Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:37:10Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:37:10Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:35:52Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:35:52Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:34:26Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:34:26Z is after 2026-03-10T04:00:00Z\n2026-03-10T04:33:42Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:33:42Z is after 2026-03-10T04:00:00Z"
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "name": "search_logs",
+   "arguments": {
+    "end": "2026-03-10T04:00:00Z",
+    "level": "WARN",
+    "limit": 20,
+    "service": "webhook-service",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "2 matching lines (WARN 2), showing the 2 most recent, newest first\n2026-03-10T02:00:42Z WARN webhook-service: GC pause 120ms\n2026-03-10T02:00:02Z WARN webhook-service: slow response from cache (85ms)"
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "name": "list_config_changes",
+   "arguments": {
+    "service": "webhook-service"
+   },
+   "result": "2026-03-10T01:40:00Z webhook-service connection_pool_size: 20 -> 40 by tom\n2026-03-10T02:57:00Z webhook-service log_level: info -> info,debug by tom"
+  },
+  {
+   "turn": 6,
+   "type": "tool_call",
+   "name": "query_metric",
+   "arguments": {
+    "end": "2026-03-10T05:00:00Z",
+    "metric": "error_rate",
+    "service": "webhook-service",
+    "start": "2026-03-10T02:00:00Z"
+   },
+   "result": "webhook-service error_rate (36 points)\nsummary: min 0.1, max 98.87 at 2026-03-10T04:25:00Z, last 95.1\n2026-03-10T02:00:00Z 0.56\n2026-03-10T02:05:00Z 0.47\n2026-03-10T02:10:00Z 0.54\n2026-03-10T02:15:00Z 0.6\n2026-03-10T02:20:00Z 0.61\n2026-03-10T02:25:00Z 0.29\n2026-03-10T02:30:00Z 0.33\n2026-03-10T02:35:00Z 0.64\n2026-03-10T02:40:00Z 0.6\n2026-03-10T02:45:00Z 0.41\n2026-03-10T02:50:00Z 0.56\n2026-03-10T02:55:00Z 0.79\n2026-03-10T03:00:00Z 0.31\n2026-03-10T03:05:00Z 0.57\n2026-03-10T03:10:00Z 0.25\n2026-03-10T03:15:00Z 0.25\n2026-03-10T03:20:00Z 0.1\n2026-03-10T03:25:00Z 0.44\n2026-03-10T03:30:00Z 0.52\n2026-03-10T03:35:00Z 0.48\n2026-03-10T03:40:00Z 0.39\n2026-03-10T03:45:00Z 0.49\n2026-03-10T03:50:00Z 0.14\n2026-03-10T03:55:00Z 0.32\n2026-03-10T04:00:00Z 95.32\n2026-03-10T04:05:00Z 98.77\n2026-03-10T04:10:00Z 96.21\n2026-03-10T04:15:00Z 95.42\n2026-03-10T04:20:00Z 98.78\n2026-03-10T04:25:00Z 98.87\n2026-03-10T04:30:00Z 98.69\n2026-03-10T04:35:00Z 95.05\n2026-03-10T04:40:00Z 98.39\n2026-03-10T04:45:00Z 97.4\n2026-03-10T04:50:00Z 98.61\n2026-03-10T04:55:00Z 95.1"
+  },
+  {
+   "turn": 7,
+   "type": "report",
+   "arguments": {
+    "action_target": "webhook-service",
+    "action_type": "open_ticket",
+    "component": "webhook-service",
+    "confidence": "high",
+    "evidence": [
+     "2026-03-10T04:58:25Z ERROR webhook-service: tls handshake failed: x509: certificate has expired or is not yet valid: current time 2026-03-10T04:58:25Z is after 2026-03-10T04:00:00Z",
+     "2026-03-10T04:00:00Z webhook-service error_rate 95.32%",
+     "2026-03-10T04:05:00Z webhook-service error_rate 98.77%",
+     "2026-03-10T04:25:00Z webhook-service error_rate max 98.87%",
+     "2026-03-10T04:00:00Z to 2026-03-10T04:58:25Z many ERROR lines showing TLS handshake failed due to expired certificate"
+    ],
+    "root_cause_category": "expired_certificate",
+    "summary": "TLS handshake failures began at 04:00Z as the webhook-service's TLS certificate expired, causing error_rate to jump above 95% and triggering the alert."
+   },
+   "result": "accepted"
+  }
+ ],
+ "input_tokens": 18234,
+ "output_tokens": 1260,
+ "guard_redactions": 0,
+ "guard_blocks": 0
+}
