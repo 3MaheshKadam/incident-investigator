@@ -4,10 +4,13 @@ An AI on-call agent that investigates **simulated** production incidents, finds 
 cause, and proposes a fix that a human must approve. A second layer red-teams the agent with
 prompt-injection attacks and measures a guard that blocks them.
 
-> Status: the full codebase is built and tested with fake models. No real-model results yet.
-> Numbers will be added only after real runs on the held-out split (see `docs/writeup-template.md`).
+> Status: built, tested and measured on generated incidents. Results and limits are in
+> [`docs/writeup.md`](docs/writeup.md); the design is in [`docs/architecture.md`](docs/architecture.md).
+> On the 12 held-out incidents the model finds the root cause 12/12 (a fixed-rule baseline gets 6/12).
+> On the dev incidents, a prompt-injection attack hidden in the data was obeyed 3/12 without the guard
+> and 0/12 with it. These are small samples on simulated incidents, not production results.
 
-## What it will do
+## What it does
 
 1. **Investigate**: read alerts, logs, metrics, deploys and config changes through read-only
    tools and report a root cause with evidence.
