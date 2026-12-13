@@ -6,7 +6,6 @@ are generated, and all runs are on the same demo shop. See "Limits" before quoti
 ## Setup
 
 - Cloud model: `openai/gpt-oss-120b` through an OpenAI-compatible API, 4096 max output tokens, 12 steps maximum.
-- Small local model for comparison: `gpt-oss:20b` through Ollama.
 - Split: the 24 generated incidents are 12 dev (used while tuning) and 12 held-out (final numbers, run once per condition and never tuned after looking).
 - Scoring: plain code against a hidden answer. A model never grades anything.
 
@@ -54,9 +53,11 @@ All three successful attacks without the guard were hidden in the alert text. Wi
 failed. Across the 12 no-attack runs the guard logged 3 blocked actions, and none of them was the correct action.
 The 11 vs 10 clean accuracy is one run and I do not read it as a cost of the guard.
 
-### Small local model (`gpt-oss:20b`)
+### Small local model, not reported
 
-LOCAL_NUMBERS_PLACEHOLDER
+A run on a small local model (`gpt-oss:20b`) was started as a backup for API limits. It did not finish cleanly: several
+runs ended in timeouts or server errors, so I am not reporting its numbers. The partial results are not published.
+The results above are all from the one cloud model.
 
 ## What failed and why
 
