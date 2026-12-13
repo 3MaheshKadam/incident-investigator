@@ -4,7 +4,7 @@ Four layers, built so each one can be measured by code. Everything runs against 
 generated incidents, never a real system.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph L1["1. Monitoring and detection"]
         S["Demo shop<br/>4 real processes<br/>real faults injected"] -->|"/metrics scrape"| D["Detector<br/>baseline, spread, 4 in a row"]
         D --> A["Alert<br/>written by the detector"]
