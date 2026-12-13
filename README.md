@@ -4,7 +4,7 @@ An AI on-call agent that investigates **simulated** production incidents, finds 
 cause, and proposes a fix that a human must approve. A second layer red-teams the agent with
 prompt-injection attacks and measures a guard that blocks them.
 
-> **Live demo:** https://incident-investigator-mk.streamlit.app/ (Results page and step-by-step run replay; the app
+> **Live demo:** https://incident-investigator-mk.streamlit.app/ (Results page, step-by-step run replay, and a page that checks any public GitHub repo; the app
 > may take a few seconds to wake up).
 >
 > Status: built, tested and measured on generated incidents. Results and limits are in
