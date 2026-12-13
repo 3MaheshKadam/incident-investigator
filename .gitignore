@@ -6,6 +6,7 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 traces/
+!evals/results/traces/
 *.sqlite
 *.db
 .runtime/
